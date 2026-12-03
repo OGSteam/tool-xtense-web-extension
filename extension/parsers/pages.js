@@ -262,6 +262,10 @@ function parse_ranking_inserted(event) {
     type[0] = (type[0] !== '') ? type[0] : 'player';
     type[0] = (type[0] === 'alliance') ? 'ally' : type[0];
     type[1] = (type[1] !== '') ? type[1] : 'points';
+    if (type[1] === 'lifeform' && !['8', '9', '10', '11'].includes(type[2])) {
+      const urlType = new URL(window.location.href).searchParams.get('type');
+      type[2] = ['8', '9', '10', '11'].includes(urlType) ? urlType : '';
+    }
     let length = 0;
     //let rows = Xpath.getOrderedSnapshotNodes(document,paths.rows,null);
     let offset = 0;
@@ -351,11 +355,12 @@ function parse_ranking_inserted(event) {
       rowsData.push(data_row);
       length++;
     }
-log.info('r:' + type[0] + ':' + type[1] + ':' + offset);
+const rankingAction = 'r:' + type[0] + ':' + type[1] + ':' + type[2] + ':' + offset;
+log.info(rankingAction);
 log.info(storageGetValue('lastAction', ''));
-    if (storageGetValue('lastAction', '') !== 'r:' + type[0] + ':' + type[1] + ':' + offset) { //TODO Eviter de parser les classements pour rien...
+    if (storageGetValue('lastAction', '') !== rankingAction) { //TODO Eviter de parser les classements pour rien...
       //setStatus(XLOG_NORMAL, Xl('ranking_detected'));
-      storageSetValue('lastAction', 'r:' + type[0] + ':' + type[1] + ':' + offset);
+      storageSetValue('lastAction', rankingAction);
       if (offset !== 0 && length !== 0) {
         XtenseRequest.set('type', 'ranking');
         XtenseRequest.set('gamedata', {
