@@ -351,11 +351,12 @@ function parse_ranking_inserted(event) {
       rowsData.push(data_row);
       length++;
     }
-log.info('r:' + type[0] + ':' + type[1] + ':' + offset);
+const rankingAction = 'r:' + type[0] + ':' + type[1] + ':' + type[2] + ':' + offset;
+log.info(rankingAction);
 log.info(storageGetValue('lastAction', ''));
-    if (storageGetValue('lastAction', '') !== 'r:' + type[0] + ':' + type[1] + ':' + offset) { //TODO Eviter de parser les classements pour rien...
+    if (storageGetValue('lastAction', '') !== rankingAction) { //TODO Eviter de parser les classements pour rien...
       //setStatus(XLOG_NORMAL, Xl('ranking_detected'));
-      storageSetValue('lastAction', 'r:' + type[0] + ':' + type[1] + ':' + offset);
+      storageSetValue('lastAction', rankingAction);
       if (offset !== 0 && length !== 0) {
         XtenseRequest.set('type', 'ranking');
         XtenseRequest.set('gamedata', {

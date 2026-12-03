@@ -9,10 +9,11 @@ const scripts = [
   '../extension/parsers/pages.js'
 ].map(path => readFileSync(new URL(path, import.meta.url), 'utf8'));
 
-function setup(rows, category = 'alliance', type = 'points') {
+function setup(rows, category = 'alliance', type = 'points', subtype = '') {
   const dom = new JSDOM(`
     <div id="categoryButtons"><a id="${category}" class="active"></a></div>
     <div id="typeButtons"><a id="${type}" class="active"></a></div>
+    <div id="subnav_fleet"><a rel="${subtype}" class="active"></a></div>
     <table id="ranks"><tbody>${rows}</tbody></table>
   `, {runScripts: 'outside-only'});
   const {window} = dom;
@@ -97,5 +98,30 @@ test('parses military ship counts from current and legacy tooltip attributes', (
     {rank: 1, name: 'Player Alpha', points: 1200, ships: 12345},
     {rank: 2, name: 'Player Beta', points: 900, ships: 678}
   ]);
+  window.close();
+});
+
+test('includes the lifeform subtype in payloads and duplicate detection', () => {
+  const rows = `
+    <tr>
+      <td class="position"><div class="highscorePositionIcon position1"></div></td>
+      <td class="name"><a href="?galaxy=1&amp;system=2"><span>Player Alpha</span></a></td>
+      <td class="sendmsg"><div><div id="player123"></div></div></td>
+      <td class="score">1.200</td>
+    </tr>
+    <tr>
+      <td class="position">2</td>
+      <td class="name"><a href="?galaxy=2&amp;system=3"><span>Player Beta</span></a></td>
+      <td class="sendmsg"><div><div id="player456"></div></div></td>
+      <td class="score">900</td>
+    </tr>`;
+  const {window, sent} = setup(rows, 'player', 'lifeform', '8');
+
+  window.parse_ranking_inserted();
+  window.document.querySelector('#subnav_fleet a').setAttribute('rel', '9');
+  window.parse_ranking_inserted();
+  window.parse_ranking_inserted();
+
+  assert.deepEqual(sent.map(request => request.gamedata.type3), ['8', '9']);
   window.close();
 });
