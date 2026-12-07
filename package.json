@@ -59,7 +59,7 @@
     "web-ext": "^10.8.0"
   },
   "dependencies": {
-    "glob": "^14.0.6",
+    "glob": "^15.0.0",
     "jquery": "^4.0.0",
     "loglevel": "^1.9.2"
   },
